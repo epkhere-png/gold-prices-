@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Indian Precious Metals (₹ / gram)</title>
+  <style>
+    body {
+      font-family: system-ui;
+      margin: 40px;
+      color: #111;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14px;
+    }
+    th, td {
+      border-bottom: 1px solid #eee;
+      padding: 8px;
+      text-align: right;
+    }
+    th:first-child, td:first-child,
+    th:nth-child(2), td:nth-child(2) {
+      text-align: left;
+    }
+    .note {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      font-size: 12px;
+      color: #666;
+      max-width: 320px;
+    }
+  </style>
+</head>
+<body>
+
+<h2>Indian Precious Metals (₹ / gram)</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Time</th>
+      <th>24 Carat</th>
+      <th>22 Carat</th>
+      <th>18 Carat</th>
+      <th>Silver</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<div class="note" id="note"></div>
+
+<script>
+fetch("prices.json")
+  .then(res => res.json())
+  .then(data => {
+    const tbody = document.querySelector("tbody");
+    tbody.innerHTML = "";
+
+    data.slice().reverse().forEach(r => {
+      tbody.innerHTML += `
+        <tr>
+          <td>${r.date}</td>
+          <td>${r.time}</td>
+          <td>₹${r.gold_24}</td>
+          <td>₹${r.gold_22}</td>
+          <td>₹${r.gold_18}</td>
+          <td>₹${r.silver}</td>
+        </tr>`;
+    });
+
+    const today = data[data.length - 1];
+    if (!today) return;
+
+    const gst = 0.03;
+    const wastage = 0.10;
+    const est22 = today.gold_22 * (1 + gst + wastage);
+
+    document.getElementById("note").innerHTML =
+      `Estimated jewellery price today (22K): ₹${est22.toFixed(0)} / gram<br>
+       Includes ~3% GST + ~10% making/wastage (India average)`;
+  });
+</script>
+
+</body>
+</html>
